@@ -1,0 +1,80 @@
+import SwiftUI
+
+public struct __Piece__ButtonStyle: ButtonStyle {
+    public init() {}
+
+    public func makeBody(configuration: Configuration) -> some View {
+        return __Piece__ButtonLabel(configuration: configuration)
+    }
+}
+
+extension ButtonStyle where Self == __Piece__ButtonStyle {
+    public static var __piece__: __Piece__ButtonStyle {
+        return __Piece__ButtonStyle()
+    }
+}
+
+private struct __Piece__ButtonLabel: View {
+    @Environment(\.theme) private var theme
+    @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+
+    let configuration: ButtonStyleConfiguration
+
+    var body: some View {
+        configuration.label
+            .textStyle(Typography.button)
+            .foregroundStyle(theme.onGreen)
+            .padding(.vertical, Spacing.small)
+            .padding(.horizontal, Spacing.large)
+            .frame(maxWidth: .infinity, minHeight: Size.button)
+            .background(theme.green, in: shape)
+            .contentShape(shape)
+            .opacity(opacity)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? Press.scale : 1)
+            .animation(Motion.animation(Motion.tap, reduceMotion: reduceMotion), value: configuration.isPressed)
+    }
+
+    private var shape: RoundedRectangle {
+        return RoundedRectangle(cornerRadius: Radius.control)
+    }
+
+    private var opacity: Double {
+        guard isEnabled else {
+            return Fade.off
+        }
+        if configuration.isPressed && reduceMotion {
+            return Fade.pressed
+        }
+        return 1
+    }
+}
+
+#Preview("Normal") {
+    __Piece__ButtonStylePreview()
+}
+
+#Preview("Very large text") {
+    __Piece__ButtonStylePreview()
+        .dynamicTypeSize(.accessibility5)
+}
+
+private struct __Piece__ButtonStylePreview: View {
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        VStack(spacing: Spacing.medium) {
+            Button(action: {}) {
+                Text(verbatim: PreviewWords.next)
+            }
+            Button(action: {}) {
+                Text(verbatim: PreviewWords.later)
+            }
+            .disabled(true)
+        }
+        .buttonStyle(.__piece__)
+        .padding(Spacing.medium)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(theme.page)
+    }
+}

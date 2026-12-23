@@ -1,0 +1,15 @@
+import Core
+import Domain
+import Foundation
+
+public struct __Name__Dependencies {
+    public let __entities__: any Repository<__Entity__>
+    public let now: () -> Date
+    public let makeID: () -> UUID
+
+    public init(__entities__: any Repository<__Entity__>, now: @escaping () -> Date, makeID: @escaping () -> UUID) {
+        self.__entities__ = __entities__
+        self.now = now
+        self.makeID = makeID
+    }
+}

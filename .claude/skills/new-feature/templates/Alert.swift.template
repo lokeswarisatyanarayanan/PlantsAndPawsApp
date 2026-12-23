@@ -1,0 +1,7 @@
+nonisolated public struct __Name__Alert: Equatable, Sendable {
+    public let message: String
+
+    public init(message: String) {
+        self.message = message
+    }
+}

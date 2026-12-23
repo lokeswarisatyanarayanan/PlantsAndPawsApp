@@ -1,0 +1,44 @@
+import SwiftUI
+
+public struct __Piece__Modifier: ViewModifier {
+    @Environment(\.theme) private var theme
+
+    public init() {}
+
+    public func body(content: Content) -> some View {
+        return
+            content
+            .padding(Spacing.medium)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(theme.card, in: RoundedRectangle(cornerRadius: Radius.tile))
+    }
+}
+
+extension View {
+    public func __piece__() -> some View {
+        return modifier(__Piece__Modifier())
+    }
+}
+
+#Preview("Normal") {
+    __Piece__ModifierPreview()
+}
+
+#Preview("Very large text") {
+    __Piece__ModifierPreview()
+        .dynamicTypeSize(.accessibility5)
+}
+
+private struct __Piece__ModifierPreview: View {
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        Text(verbatim: PreviewWords.body)
+            .textStyle(Typography.body)
+            .foregroundStyle(theme.ink)
+            .__piece__()
+            .padding(Spacing.medium)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(theme.page)
+    }
+}

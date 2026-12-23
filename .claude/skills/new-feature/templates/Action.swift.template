@@ -1,0 +1,8 @@
+import Foundation
+
+nonisolated public enum __Name__Action: Equatable, Sendable {
+    case observe
+    case retry
+    case delete(id: UUID)
+    case alertDismissed
+}

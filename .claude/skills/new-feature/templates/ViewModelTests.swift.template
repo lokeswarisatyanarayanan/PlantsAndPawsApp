@@ -1,0 +1,137 @@
+import Core
+import Domain
+import FeatureKit
+import Foundation
+import TestSupport
+import Testing
+import __Name__Feature
+
+struct __Name__ViewModelTests {
+    @Test func startsLoading() {
+        let fixture = __Name__Fixture()
+
+        let viewModel = __Name__ViewModel(dependencies: fixture.dependencies)
+
+        #expect(viewModel.state.list == .loading)
+    }
+
+    @Test func observingLoadsRowsNewestFirst() async throws {
+        let old = __Name__Fixture.__entity__("Old", age: 60)
+        let new = __Name__Fixture.__entity__("New")
+        let fixture = __Name__Fixture(__entities__: [old, new])
+        let viewModel = __Name__ViewModel(dependencies: fixture.dependencies)
+
+        await observeUntilLoaded(viewModel)
+
+        let rows = try #require(viewModel.state.list.value)
+        let titles = rows.map { row in
+            return row.title
+        }
+        #expect(titles == ["New", "Old"])
+    }
+
+    @Test func observingFailureShowsFriendlyText() async {
+        let fixture = __Name__Fixture()
+        fixture.repository.fail(with: AppError.storage)
+        let viewModel = __Name__ViewModel(dependencies: fixture.dependencies)
+
+        await viewModel.send(.observe)
+
+        #expect(viewModel.state.list == .failed(ErrorText.message(for: AppError.storage)))
+    }
+
+    @Test func retryGoesBackToLoading() async {
+        let fixture = __Name__Fixture()
+        fixture.repository.fail(with: AppError.storage)
+        let viewModel = __Name__ViewModel(dependencies: fixture.dependencies)
+        await viewModel.send(.observe)
+
+        await viewModel.send(.retry)
+
+        #expect(viewModel.state.list == .loading)
+        #expect(viewModel.state.loadAttempt == 1)
+    }
+
+    @Test func observingAfterRetryLoads() async {
+        let fixture = __Name__Fixture(__entities__: [__Name__Fixture.__entity__("One")])
+        fixture.repository.fail(with: AppError.storage)
+        let viewModel = __Name__ViewModel(dependencies: fixture.dependencies)
+        await viewModel.send(.observe)
+        fixture.repository.recover()
+        await viewModel.send(.retry)
+
+        await observeUntilLoaded(viewModel)
+
+        #expect(viewModel.state.list.value?.count == 1)
+    }
+
+    @Test func repeatedObserveWhileRunningIsIgnored() async {
+        let fixture = __Name__Fixture()
+        let viewModel = __Name__ViewModel(dependencies: fixture.dependencies)
+        let observing = Task {
+            await viewModel.send(.observe)
+        }
+        await __Name__Fixture.waitUntil {
+            return viewModel.state.list.value != nil
+        }
+
+        await viewModel.send(.observe)
+
+        observing.cancel()
+        await observing.value
+        #expect(viewModel.state.list == .loaded([]))
+    }
+
+    @Test func cancelledObservationIsNotAnError() async {
+        let fixture = __Name__Fixture()
+        let viewModel = __Name__ViewModel(dependencies: fixture.dependencies)
+
+        await observeUntilLoaded(viewModel)
+
+        #expect(viewModel.state.list == .loaded([]))
+        #expect(viewModel.state.alert == nil)
+    }
+
+    @Test func deleteRemovesTheRecord() async throws {
+        let __entity__ = __Name__Fixture.__entity__("Gone soon")
+        let fixture = __Name__Fixture(__entities__: [__entity__])
+        let viewModel = __Name__ViewModel(dependencies: fixture.dependencies)
+
+        await viewModel.send(.delete(id: __entity__.id))
+
+        #expect(try await fixture.repository.fetch(__Entity__Query()).isEmpty)
+    }
+
+    @Test func deleteFailureShowsAnAlert() async {
+        let __entity__ = __Name__Fixture.__entity__("Stays")
+        let fixture = __Name__Fixture(__entities__: [__entity__])
+        fixture.repository.fail(with: AppError.storage)
+        let viewModel = __Name__ViewModel(dependencies: fixture.dependencies)
+
+        await viewModel.send(.delete(id: __entity__.id))
+
+        #expect(viewModel.state.alert == __Name__Alert(message: ErrorText.message(for: AppError.storage)))
+    }
+
+    @Test func dismissingTheAlertClearsIt() async {
+        let fixture = __Name__Fixture()
+        fixture.repository.fail(with: AppError.storage)
+        let viewModel = __Name__ViewModel(dependencies: fixture.dependencies)
+        await viewModel.send(.delete(id: UUID()))
+
+        await viewModel.send(.alertDismissed)
+
+        #expect(viewModel.state.alert == nil)
+    }
+
+    private func observeUntilLoaded(_ viewModel: __Name__ViewModel) async {
+        let observing = Task {
+            await viewModel.send(.observe)
+        }
+        await __Name__Fixture.waitUntil {
+            return viewModel.state.list.value != nil
+        }
+        observing.cancel()
+        await observing.value
+    }
+}

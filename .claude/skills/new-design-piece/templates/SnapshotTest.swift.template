@@ -1,0 +1,6 @@
+    @Test(arguments: SnapshotVariant.allCases)
+    func __piece__(variant: SnapshotVariant) {
+        let view = __Piece__(title: PreviewWords.rowTitle, detail: PreviewWords.anyTime, image: Icon.water.image(.flat))
+
+        checkSnapshot(of: view, variant: variant)
+    }

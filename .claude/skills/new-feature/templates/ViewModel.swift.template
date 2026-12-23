@@ -1,0 +1,104 @@
+import Core
+import Domain
+import FeatureKit
+import Foundation
+import Observation
+import os
+
+@Observable
+public final class __Name__ViewModel: ViewModel {
+    public private(set) var state = __Name__ViewState()
+
+    private static let mostRows = 200
+
+    private let dependencies: __Name__Dependencies
+    private let logger = Log.logger(category: "__Name__")
+    private var isObserving = false
+    private var deleting: Set<UUID> = []
+
+    public init(dependencies: __Name__Dependencies) {
+        self.dependencies = dependencies
+    }
+
+    public func send(_ action: __Name__Action) async {
+        switch action {
+        case .observe:
+            await observe()
+        case .retry:
+            retry()
+        case .delete(let id):
+            await delete(id: id)
+        case .alertDismissed:
+            state.alert = nil
+        }
+    }
+
+    private func observe() async {
+        guard !isObserving else {
+            return
+        }
+        isObserving = true
+        defer {
+            isObserving = false
+        }
+
+        do {
+            try await showEachChange()
+        } catch {
+            showListFailure(error)
+        }
+    }
+
+    private func showEachChange() async throws {
+        let query = __Entity__Query(sort: .newestFirst, limit: Self.mostRows)
+
+        for try await __entities__ in dependencies.__entities__.changes(query) {
+            let rows = __entities__.map { __entity__ in
+                return __Name__Row(__entity__: __entity__)
+            }
+            state.list = .loaded(rows)
+        }
+    }
+
+    private func showListFailure(_ error: any Error) {
+        guard !isCancellation(error) else {
+            return
+        }
+        logger.error("Observing failed: \(String(describing: error), privacy: .public)")
+        state.list = .failed(ErrorText.message(for: error))
+    }
+
+    private func retry() {
+        state.list = .loading
+        state.loadAttempt += 1
+    }
+
+    private func delete(id: UUID) async {
+        guard !deleting.contains(id) else {
+            return
+        }
+        deleting.insert(id)
+        defer {
+            deleting.remove(id)
+        }
+
+        do {
+            try await dependencies.__entities__.delete(id: id)
+            logger.notice("Deleted")
+        } catch {
+            showAlert(for: error)
+        }
+    }
+
+    private func showAlert(for error: any Error) {
+        guard !isCancellation(error) else {
+            return
+        }
+        logger.error("Deleting failed: \(String(describing: error), privacy: .public)")
+        state.alert = __Name__Alert(message: ErrorText.message(for: error))
+    }
+
+    private func isCancellation(_ error: any Error) -> Bool {
+        return error is CancellationError || Task.isCancelled
+    }
+}

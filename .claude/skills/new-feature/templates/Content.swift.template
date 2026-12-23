@@ -1,0 +1,58 @@
+import DesignSystem
+import SwiftUI
+
+struct __Name__Content: View {
+    let rows: [__Name__Row]
+    let onSelect: (UUID) -> Void
+    let onDelete: (UUID) -> Void
+
+    var body: some View {
+        List(rows) { row in
+            rowButton(for: row)
+                .swipeActions {
+                    deleteButton(for: row)
+                }
+        }
+        .listStyle(.plain)
+        .scrollContentBackground(.hidden)
+        .overlay {
+            emptyMessage
+        }
+    }
+
+    private var emptyMessage: some View {
+        ContentUnavailableView {
+            Label {
+                Text("__name__.empty.title", bundle: .module)
+            } icon: {
+                Image(systemName: "tray")
+            }
+        } description: {
+            Text("__name__.empty.detail", bundle: .module)
+        }
+        .opacity(rows.isEmpty ? 1 : 0)
+        .accessibilityHidden(!rows.isEmpty)
+    }
+
+    private func rowButton(for row: __Name__Row) -> some View {
+        return Button {
+            onSelect(row.id)
+        } label: {
+            ListRow(title: row.title, detail: row.subtitle, trailing: .chevron)
+        }
+        .listRowBackground(Color.clear)
+        .listRowSeparator(.hidden)
+    }
+
+    private func deleteButton(for row: __Name__Row) -> some View {
+        return Button(role: .destructive) {
+            onDelete(row.id)
+        } label: {
+            Label {
+                Text(verbatim: CommonWords.delete)
+            } icon: {
+                Image(systemName: "trash")
+            }
+        }
+    }
+}

@@ -1,0 +1,31 @@
+import DesignSystem
+import SwiftUI
+
+#Preview("List") {
+    __Name__ContentPreview(rows: __Name__PreviewSamples.rows)
+}
+
+#Preview("Empty") {
+    __Name__ContentPreview(rows: [])
+}
+
+#Preview("Very large text") {
+    __Name__ContentPreview(rows: __Name__PreviewSamples.rows)
+        .dynamicTypeSize(.accessibility5)
+}
+
+private struct __Name__ContentPreview: View {
+    @Environment(\.theme) private var theme
+
+    let rows: [__Name__Row]
+
+    var body: some View {
+        NavigationStack {
+            __Name__Content(rows: rows, onSelect: ignoreTap, onDelete: ignoreTap)
+                .background(theme.page)
+        }
+    }
+
+    private func ignoreTap(on id: UUID) {
+    }
+}

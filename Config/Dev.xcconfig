@@ -1,0 +1,7 @@
+PRODUCT_BUNDLE_IDENTIFIER = com.sindhu.PlantsAndPawsApp.dev
+INFOPLIST_KEY_CFBundleDisplayName = Paws Dev
+ASSETCATALOG_COMPILER_APPICON_NAME = AppIconDev
+APP_ENVIRONMENT = dev
+APP_URL_SCHEME = plantsandpaws-dev
+API_HOST =
+FEATURE_FLAGS =

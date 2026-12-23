@@ -1,0 +1,11 @@
+import Foundation
+
+enum __Name__PreviewSamples {
+    static var rows: [__Name__Row] {
+        return [
+            __Name__Row(id: UUID(), title: PreviewWords.firstItem, subtitle: PreviewWords.time),
+            __Name__Row(id: UUID(), title: PreviewWords.secondItem, subtitle: PreviewWords.time),
+            __Name__Row(id: UUID(), title: PreviewWords.thirdItem, subtitle: PreviewWords.time),
+        ]
+    }
+}

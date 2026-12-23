@@ -1,0 +1,40 @@
+import Core
+import Domain
+import Foundation
+import TestSupport
+import __Name__Feature
+
+struct __Name__Fixture {
+    static let date = Date(timeIntervalSince1970: 1_000_000)
+
+    let repository: InMemoryRepository<__Entity__>
+    let dependencies: __Name__Dependencies
+
+    init(__entities__: [__Entity__] = []) {
+        let repository = InMemoryRepository<__Entity__>(entities: __entities__) { query, __entities__ in
+            return query.apply(to: __entities__)
+        }
+        self.repository = repository
+        self.dependencies = __Name__Dependencies(
+            __entities__: repository,
+            now: {
+                return __Name__Fixture.date
+            },
+            makeID: {
+                return UUID()
+            }
+        )
+    }
+
+    static func __entity__(_ title: String, age: TimeInterval = 0) -> __Entity__ {
+        return __Entity__(id: UUID(), title: title, createdAt: date.addingTimeInterval(-age))
+    }
+
+    static func waitUntil(_ condition: () -> Bool) async {
+        var attempts = 0
+        while !condition() && attempts < 10_000 {
+            attempts += 1
+            await Task.yield()
+        }
+    }
+}

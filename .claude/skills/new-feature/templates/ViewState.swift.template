@@ -1,0 +1,9 @@
+import FeatureKit
+
+nonisolated public struct __Name__ViewState: Equatable, Sendable {
+    public var list: Loadable<[__Name__Row]> = .loading
+    public var loadAttempt = 0
+    public var alert: __Name__Alert?
+
+    public init() {}
+}

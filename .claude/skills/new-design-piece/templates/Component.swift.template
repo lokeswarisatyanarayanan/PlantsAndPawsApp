@@ -1,0 +1,56 @@
+import SwiftUI
+
+public struct __Piece__: View {
+    @Environment(\.theme) private var theme
+
+    private let title: String
+    private let detail: String
+    private let image: Image
+
+    public init(title: String, detail: String, image: Image) {
+        self.title = title
+        self.detail = detail
+        self.image = image
+    }
+
+    public var body: some View {
+        HStack(spacing: Spacing.medium) {
+            image
+                .resizable()
+                .scaledToFit()
+                .frame(width: Size.icon, height: Size.icon)
+                .accessibilityHidden(true)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(verbatim: title)
+                    .textStyle(Typography.row)
+                    .foregroundStyle(theme.ink)
+                Text(verbatim: detail)
+                    .textStyle(Typography.detail)
+                    .foregroundStyle(theme.inkSoft)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+        }
+        .frame(minHeight: Size.row)
+        .accessibilityElement(children: .combine)
+    }
+}
+
+#Preview("Normal") {
+    __Piece__Preview()
+}
+
+#Preview("Very large text") {
+    __Piece__Preview()
+        .dynamicTypeSize(.accessibility5)
+}
+
+private struct __Piece__Preview: View {
+    @Environment(\.theme) private var theme
+
+    var body: some View {
+        __Piece__(title: PreviewWords.rowTitle, detail: PreviewWords.anyTime, image: Icon.water.image(.flat))
+            .padding(Spacing.medium)
+            .frame(maxWidth: .infinity, maxHeight: .infinity)
+            .background(theme.page)
+    }
+}

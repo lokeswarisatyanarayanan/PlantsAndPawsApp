@@ -1,0 +1,24 @@
+        .library(name: "__Name__Feature", targets: ["__Name__Feature"]),
+
+        .target(
+            name: "__Name__Feature",
+            dependencies: [
+                "Domain",
+                .product(name: "Core", package: "AppFoundation"),
+                .product(name: "DesignSystem", package: "AppFoundation"),
+                .product(name: "FeatureKit", package: "AppFoundation"),
+            ],
+            swiftSettings: mainActor
+        ),
+
+        .testTarget(
+            name: "__Name__FeatureTests",
+            dependencies: [
+                "__Name__Feature",
+                "Domain",
+                .product(name: "Core", package: "AppFoundation"),
+                .product(name: "FeatureKit", package: "AppFoundation"),
+                .product(name: "TestSupport", package: "AppFoundation"),
+            ],
+            swiftSettings: mainActor
+        ),

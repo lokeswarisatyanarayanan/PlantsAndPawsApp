@@ -1,0 +1,61 @@
+import DesignSystem
+import FeatureKit
+import SwiftUI
+
+public struct __Name__View: View {
+    @Environment(\.theme) private var theme
+
+    private let viewModel: __Name__ViewModel
+    private let onSelect: (UUID) -> Void
+
+    public init(viewModel: __Name__ViewModel, onSelect: @escaping (UUID) -> Void) {
+        self.viewModel = viewModel
+        self.onSelect = onSelect
+    }
+
+    public var body: some View {
+        LoadableView(state: viewModel.state.list, retry: retry) { rows in
+            __Name__Content(rows: rows, onSelect: onSelect, onDelete: delete)
+        }
+        .background(theme.page)
+        .navigationTitle(Text("__name__.title", bundle: .module))
+        .alert(String(localized: "__name__.alert.title", bundle: .module), item: alert) { _ in
+            okayButton
+        } message: { alert in
+            Text(verbatim: alert.message)
+        }
+        .task(id: viewModel.state.loadAttempt) {
+            await viewModel.send(.observe)
+        }
+    }
+
+    private var okayButton: some View {
+        Button(role: .cancel) {
+        } label: {
+            Text(verbatim: CommonWords.okay)
+        }
+    }
+
+    private var alert: Binding<__Name__Alert?> {
+        return Binding(
+            get: {
+                return viewModel.state.alert
+            },
+            set: { _ in
+                Task {
+                    await viewModel.send(.alertDismissed)
+                }
+            }
+        )
+    }
+
+    private func delete(id: UUID) {
+        Task {
+            await viewModel.send(.delete(id: id))
+        }
+    }
+
+    private func retry() async {
+        await viewModel.send(.retry)
+    }
+}

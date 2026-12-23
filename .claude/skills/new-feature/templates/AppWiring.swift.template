@@ -1,0 +1,40 @@
+import __Name__Feature
+
+final class AppContainer {
+    private let __entities__: any Repository<__Entity__> = __Entity__MemoryRepository()
+
+    func make__Name__ViewModel() -> __Name__ViewModel {
+        return __Name__ViewModel(dependencies: make__Name__Dependencies())
+    }
+
+    private func make__Name__Dependencies() -> __Name__Dependencies {
+        return __Name__Dependencies(
+            __entities__: __entities__,
+            now: {
+                return Date()
+            },
+            makeID: {
+                return UUID()
+            }
+        )
+    }
+}
+
+nonisolated enum Route: Hashable, Sendable {
+    case __entity__Detail(UUID)
+}
+
+struct MainView: View {
+    var body: some View {
+        NavigationStack(path: $router.path) {
+            ModelHost(make: container.make__Name__ViewModel) { viewModel in
+                __Name__View(viewModel: viewModel) { id in
+                    router.push(.__entity__Detail(id))
+                }
+            }
+            .navigationDestination(for: Route.self) { route in
+                destination(for: route)
+            }
+        }
+    }
+}

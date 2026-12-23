@@ -1,0 +1,6 @@
+enum PreviewWords {
+    static let firstItem = "Fresh water"
+    static let secondItem = "Check the plants"
+    static let thirdItem = "Scoop the litter."
+    static let time = "6:30 pm"
+}
